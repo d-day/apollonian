@@ -2,7 +2,7 @@
 
 An interactive explorer for Apollonian gaskets: circles packed inside a circle, each one touching its neighbours, with smaller circles filling every gap, forever. It runs entirely in your browser.
 
-**[▶ Play it here](https://YOUR-USERNAME.github.io/apollonian-group-explorer/)**
+**[▶ Play it here](https://d-day.github.io/apollonian/)**
 
 ![The (−1, 2, 2, 3) Apollonian gasket, coloured by curvature](screenshot.png)
 
