@@ -12,7 +12,7 @@ New to the topic? Press **1. Intro**, then **2. Intro to Symmetry**.
 
 - **Pick a packing:** examples with different symmetries (D1, C1, D2 and near-D3), three equal circles, nested gaskets, and a super-packing that holds other packings inside its circles
 - **Colour the circles** by curvature, generation, nesting depth, curvature mod *m*, or primes
-- **Missing curvatures:** see which numbers are absent from a packing
+- **Missing curvatures:** see which numbers are absent from a packing, and which of them reciprocity rules out
 - **Counting & dimension:** plot how the number of circles grows with curvature
 - **Root finder:** reduce four curvatures to their root quadruple, or list root quadruples
 - **Super-Apollonian moves:** swap and invert circles, or watch a random walk
