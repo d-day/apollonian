@@ -337,7 +337,6 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .narrow #mhead{gap:6px;padding:10px 12px 6px}
 .narrow #minfo{height:4.3em;font-size:12px}
 .narrow #superPanel{left:8px;right:8px;width:auto;top:8px;max-height:50%;border-radius:14px}
-.narrow #stage.super #tip{top:62px}
 .narrow #tour{top:8px;bottom:auto;left:8px!important;right:8px;width:auto;padding:10px 14px}
 .narrow #tour.right{left:8px!important}
 .narrow #tourText{height:6.3em;font-size:13.5px}
@@ -361,6 +360,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
   <label id="nestWrap" hidden>Nest through n <input id="nest" type="range" min="2" max="60" step="1" value="20"><output id="nestOut" for="nest">20</output></label>
   <label id="supLabWrap" hidden><input id="supLab" type="checkbox" checked> Packing labels</label>
   <label id="supGridWrap" hidden><input id="supGrid" type="checkbox" checked> Integer grid</label>
+  <label id="supPanelWrap" hidden><input id="supPanelToggle" type="checkbox"> Embedded packings</label>
   <label id="nestLabWrap" hidden><input id="nestLab" type="checkbox" checked> Nesting labels</label>
   <label class="pick">Color by <select id="color" aria-label="Color by">
     <option value="curv">Curvature</option>
@@ -416,10 +416,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
   <div id="tourPill" hidden role="button" tabindex="0"><span id="tourPillLabel">Resume intro</span><button id="tourPillX" class="tx" type="button" aria-label="Close">×</button></div>
   <div id="tip" class="hud">Hover a circle to read its curvature.</div>
   <div id="hud" class="hud"></div>
-  <section id="superPanel" class="min" hidden aria-label="Embedded packings">
+  <section id="superPanel" hidden aria-label="Embedded packings">
     <div class="phead">
       <h2>Embedded packings</h2>
-      <button id="supMin" class="switch" type="button" role="switch" aria-checked="false" aria-label="Expand the Embedded packings panel" title="Minimize or expand this panel"><span></span></button>
+      <button id="supMin" class="switch" type="button" role="switch" aria-checked="true" aria-label="Close the Embedded packings panel" title="Close this panel"><span></span></button>
     </div>
     <div id="supBody"><div class="inner">
     <div class="muted">Every circle holds a whole Apollonian packing, and this super-packing contains a copy of every integral one (Graham et al.).</div>
@@ -685,7 +685,7 @@ function setPreset(){
   const nested = isNested();
   $("nestWrap").hidden = !nested; $("nestLabWrap").hidden = !nested; $("toInner").hidden = !nested;
   const sup = isSuper();
-  $("superPanel").hidden = !sup; $("supLabWrap").hidden = !sup; $("supGridWrap").hidden = !sup;
+  $("superPanel").hidden = !sup || !$("supPanelToggle").checked; $("supPanelWrap").hidden = !sup; $("supLabWrap").hidden = !sup; $("supGridWrap").hidden = !sup;
   $("labSwap").classList.toggle("super", sup); applyIntensity();
   if (sup && mode === "curv"){ mode = "nest"; $("color").value = "nest"; }
   // curvature labels crowd the packing names in the super-packing, so start with them off there
@@ -1691,8 +1691,8 @@ function selectSuperAt(px, py){
   }
   if (missOn){ missSel = 0; hl = null; renderMiss(); }
   schedule(false);
-  // the panel stays as it is (folded unless you opened it); if it's open, bring the details into view
-  if (best && !$("superPanel").classList.contains("min")) setTimeout(() => $("supSel").scrollIntoView({block: "nearest", behavior: "smooth"}), 350);
+  // the panel stays closed unless you opened it; if it's open, bring the details into view
+  if (best && superPanelOpen()) setTimeout(() => $("supSel").scrollIntoView({block: "nearest", behavior: "smooth"}), 350);
 }
 
 function renderSuperPanel(){
@@ -1752,14 +1752,15 @@ for (const b of document.querySelectorAll("#supKeep button")) b.onclick = () => 
   for (const x of document.querySelectorAll("#supKeep button")) x.setAttribute("aria-pressed", String(x === b));
   schedule(false);
 };
-// Slide switch in the title bar: minimise the panel to its title, or expand it again.
-$("supMin").onclick = () => {
-  const open = $("supMin").getAttribute("aria-checked") !== "true";
-  $("supMin").setAttribute("aria-checked", String(open));
-  $("supMin").setAttribute("aria-label", open ? "Minimize the Embedded packings panel" : "Expand the Embedded packings panel");
-  $("superPanel").classList.toggle("min", !open);
+// The panel is off until you tick Embedded packings at the top; the switch in its title bar closes it again.
+function setSupPanel(on){
+  $("supPanelToggle").checked = on;
+  $("superPanel").hidden = !(on && isSuper());
+  if (on && isSuper()) renderSuperPanel();
   if (missOn){ sizePanel(); renderSuperPanel(); }   // only the panels move; the gasket needs no redraw
-};
+}
+$("supPanelToggle").onchange = e => setSupPanel(e.target.checked);
+$("supMin").onclick = () => setSupPanel(false);
 $("supGrid").onchange = e => { superGridOn = e.target.checked; schedule(false); };
 $("supLab").onchange = e => { superLabelsOn = e.target.checked; schedule(false); };
 
@@ -2078,7 +2079,7 @@ $("missToggle").onchange = e => { missOn = e.target.checked; missOn ? openDrawer
 const MIN_COLS = 12;
 // Default width: 12 columns while the Embedded packings panel is showing (so both fit), 24 otherwise
 // (a full mod-24 cycle per row). A width you've dragged to wins over either default.
-const superPanelOpen = () => isSuper() && !$("superPanel").classList.contains("min");
+const superPanelOpen = () => isSuper() && !$("superPanel").hidden;
 const defaultCols = () => superPanelOpen() ? 12 : 24;
 let missTargetW = 0;   // where the panel's width is heading (it animates there)
 const DETENTS = {25: "25 per row: the default; residues drift into diagonals",
@@ -4245,7 +4246,7 @@ function tourStart(which = "intro"){
 // when you finish the symmetry tour, which ends by inviting you to use it, or when you just pan or zoom)
 function tCloseMoves(){ if ($("movesToggle").checked) tSet(() => { $("movesToggle").checked = false; $("movesToggle").dispatchEvent(new Event("change")); }); }
 // the Embedded packings panel stays folded during the tour's super-packing cards, to keep the picture clear
-function tFoldPanel(){ if ($("supMin").getAttribute("aria-checked") === "true") tSet(() => $("supMin").click()); }
+function tFoldPanel(){ if ($("supPanelToggle").checked) tSet(() => setSupPanel(false)); }
 function tourEnd(keepMoves = false){
   if (keepMoves !== true) tCloseMoves();
   if (T.tour === "sym" && superInt < 100) tInt(100);   // the symmetry tour fades the super-packing in; leave it at full colour
@@ -4321,7 +4322,7 @@ document.querySelector("header").addEventListener("input", e => {
 // when the screen is wide again (rotating a tablet, say). Each control remembers its place with a marker.
 const PHONE = matchMedia("(max-width: 640px), (max-height: 500px) and (pointer: coarse)"), NARROW = matchMedia("(max-width: 640px)");
 const TOOLS = ["missToggle", "countToggle", "sporToggle", "rootToggle", "movesToggle"];
-const SHEET = {sgLearn: ["tourBtn", "symBtn", "readBtn"], sgTools: TOOLS.map(id => $(id).closest("label")),
+const SHEET = {sgLearn: ["tourBtn", "symBtn", "readBtn"], sgTools: [...TOOLS.map(id => $(id).closest("label")), "supPanelWrap"],
   sgDraw: [$("detail").closest("label"), $("fill").closest("label"), $("stroke").closest("label"), "labSwap", "supLabWrap", "supGridWrap", "nestLabWrap", "reset"]};
 const sheetSlots = Object.entries(SHEET).flatMap(([g, els]) => els.map(el => {
   el = typeof el === "string" ? $(el) : el; const mark = document.createComment(""); el.before(mark); return {el, mark, g};
