@@ -540,7 +540,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 // k' = 2(a+b+c) - k, and the same linear rule applies to k*x and k*y.
 // Names carry the symmetry class. Two of the five largest circles sharing a curvature gives D1:
 //   D1-tail: the 4th and 5th curvatures repeat, D1-mid: the 3rd and 4th repeat.
-// C1: all five largest curvatures differ, so no symmetry at all.
+// C1: the five largest circles all have different curvatures, so no symmetry at all.
+// (Positions count the bounding circle as 1st, in ascending curvature. That repeats among these five circles decide
+// the symmetry group exactly, C1, D1 or D2 and never D3, was proved and checked for every root with bounding
+// curvature up to 200 in a review of symOf; no paper states it as a theorem.)
 // near-D3: three almost-equal large circles that look D3; the name ends with the symmetry they really have.
 const PRESETS = {
   "Three equal circles": [-1, 1/(2*Math.sqrt(3)-3), 1/(2*Math.sqrt(3)-3), 1/(2*Math.sqrt(3)-3)],
@@ -571,7 +574,7 @@ for (const [name, ks] of Object.entries(PRESETS)){
     const rep = name.endsWith("[mid]") ? " The 3rd and 4th curvatures repeat." : name.endsWith("[head]") ? " The 2nd and 3rd curvatures repeat." : "";
     NOTES[name] = `near-D3: the three largest circles are almost equal (${ks.slice(1).join(", ")}); the symmetry is really ${sym}.${rep}`;
   }
-  else if (name.startsWith("C1")) NOTES[name] = `C1: the five largest curvatures are all different (${[ks[0], ks[1], ks[2], ks[3], 2*(ks[0]+ks[1]+ks[2])-ks[3]].join(", ").replace("-", "−")}), so there is no symmetry.`;
+  else if (name.startsWith("C1")) NOTES[name] = `C1: the curvatures of the five largest circles are all different (${[ks[0], ks[1], ks[2], ks[3], 2*(ks[0]+ks[1]+ks[2])-ks[3]].join(", ").replace("-", "−")}), so there is no symmetry.`;
 }
 // Nested configuration: for every n >= 2 the gasket (−n, n+1, n(n+1), n(n+1)+1) has an interior
 // circle of curvature n+1, and that circle is exactly the bounding circle (−(n+1)) of the next gasket.
@@ -4376,8 +4379,9 @@ const READING = [
      {t: "Dihedral group", by: "Wikipedia", note: "the symmetry groups D1, D2, D3: mirrors and rotations", links: {html: "https://en.wikipedia.org/wiki/Dihedral_group"}, app: "Intro to Symmetry"},
      {t: "Apollonian network", by: "Wikipedia", note: "the tangency graph as a network", links: {html: "https://en.wikipedia.org/wiki/Apollonian_network"}, app: "Prime components"}
    ]},
-  {title: "The papers that built the theory", blurb: "Graham, Lagarias, Mallows, Wilks and Yan's series set up integral packings, the Apollonian group and the super-Apollonian group.",
+  {title: "The papers that built the theory", blurb: "Lagarias, Mallows and Wilks's complex Descartes theorem, then Graham, Lagarias, Mallows, Wilks and Yan's series, which set up integral packings, the Apollonian group and the super-Apollonian group.",
    items: [
+     {t: "Beyond the Descartes circle theorem", by: "J. C. Lagarias, C. L. Mallows, A. R. Wilks", venue: "Amer. Math. Monthly 109 (2002)", note: "the complex Descartes theorem: curvature × centre obeys the same rule as curvature", links: AX("math/0101066"), app: "Drawing (exact curvature × centre), Super-Apollonian moves"},
      {t: "Apollonian circle packings: number theory", by: "R. L. Graham, J. C. Lagarias, C. L. Mallows, A. R. Wilks, C. H. Yan", venue: "J. Number Theory 100 (2003)", links: AX("math/0009113"), app: "Root finder, mod 24, missing curvatures"},
      {t: "Apollonian circle packings: geometry and group theory I. The Apollonian group", by: "Graham, Lagarias, Mallows, Wilks, Yan", venue: "Discrete Comput. Geom. 34 (2005)", links: AX("math/0010298"), app: "Symmetry tour"},
      {t: "… II. Super-Apollonian group and integral packings", by: "Graham, Lagarias, Mallows, Wilks, Yan", venue: "Discrete Comput. Geom. 35 (2006)", links: AX("math/0010302"), app: "Super-packing, moves"},
@@ -4385,6 +4389,7 @@ const READING = [
    ]},
   {title: "Elena Fuchs and the arithmetic of packings", blurb: "Which curvatures appear, and how often.",
    items: [
+     {t: "Strong approximation in the Apollonian group", by: "E. Fuchs", venue: "J. Number Theory 131 (2011)", note: "proves that mod 24 captures every local obstruction (Graham et al. had found the residues mod 12)", links: {journal: "https://doi.org/10.1016/j.jnt.2011.05.010"}, app: "Missing curvatures (ruled out mod 24)"},
      {t: "Some experiments with integral Apollonian circle packings", by: "E. Fuchs, K. Sanden", venue: "Experimental Math. 20 (2011), open access", links: Object.assign(AX("1001.1406"), {journal: "https://projecteuclid.org/journals/experimental-mathematics/volume-20/issue-4/Some-Experiments-with-Integral-Apollonian-Circle-Packings/em/1323367153.full"}), app: "Mod 24 colouring, missing curvatures"},
      {t: "A proof of the positive density conjecture for integer Apollonian circle packings", by: "J. Bourgain, E. Fuchs", venue: "J. Amer. Math. Soc. 24 (2011)", links: AX("1001.3894")},
      {t: "Counting problems in Apollonian packings", by: "E. Fuchs", venue: "Bull. Amer. Math. Soc. 50 (2013), survey", links: {journal: "https://www.ams.org/journals/bull/2013-50-02/S0273-0979-2013-01401-0"}}
