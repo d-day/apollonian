@@ -808,13 +808,15 @@ function mec(a, b, c){
 // all three), so that circle bounds it — tightly, even for the thin gaps along the outer circle, which earlier
 // were bounded by the whole outer disk and made deep zooms near the edge walk exponentially many circles.
 function gapBound(t, dn){
+  // The circle through the three tangency points, worked out relative to the first one: deep in, the points are
+  // ~10⁻¹² apart but ~1 from the origin, and the textbook formula (products of whole coordinates) loses everything
+  // to rounding below about 10⁻⁸, so gaps on screen were judged off screen and left empty.
   const p1 = tp(t[0],t[1]), p2 = tp(t[1],t[2]), p3 = tp(t[2],t[0]);
-  const ax = p1[0], ay = p1[1], bx = p2[0], by = p2[1], cx = p3[0], cy = p3[1];
-  const d = 2*(ax*(by-cy) + bx*(cy-ay) + cx*(ay-by));
-  if (Math.abs(d) < 1e-300) return [0, 0, Infinity];
-  const a2 = ax*ax+ay*ay, b2 = bx*bx+by*by, c2 = cx*cx+cy*cy;
-  const ux = (a2*(by-cy) + b2*(cy-ay) + c2*(ay-by))/d, uy = (a2*(cx-bx) + b2*(ax-cx) + c2*(bx-ax))/d;
-  const R = Math.hypot(ax-ux, ay-uy);
+  const bx = p2[0]-p1[0], by = p2[1]-p1[1], cx = p3[0]-p1[0], cy = p3[1]-p1[1];
+  const d = 2*(bx*cy - by*cx);
+  if (!(Math.abs(d) > 0)) return [0, 0, Infinity];
+  const b2 = bx*bx+by*by, c2 = cx*cx+cy*cy, vx = (cy*b2 - by*c2)/d, vy = (bx*c2 - cx*b2)/d;
+  const ux = p1[0] + vx, uy = p1[1] + vy, R = Math.hypot(vx, vy);
   // Three mutually tangent circles leave two gaps, one each side of that circle. With three ordinary circles the
   // packing's gap is the one inside it. When one of them is the outer (bounding) circle, the packing's gap can be
   // the other one; then fall back to the outer disk. (The new circle's centre tells which side the gap is on.)
@@ -822,7 +824,7 @@ function gapBound(t, dn){
     if (Math.hypot(dn[1]/dn[0] - ux, dn[2]/dn[0] - uy) > R) return [c[1]/c[0], c[2]/c[0], -1/c[0]];
     break;
   }
-  return [ux, uy, R*(1 + 1e-9)];
+  return [ux, uy, R*(1 + 1e-9) + 4e-16*(1 + Math.abs(p1[0]) + Math.abs(p1[1]))];   // + the rounding in the points themselves
 }
 
 // Nesting depth palette (also used in the nested-gasket view, where depth = which gasket).
