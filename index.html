@@ -540,7 +540,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 // k' = 2(a+b+c) - k, and the same linear rule applies to k*x and k*y.
 // Names carry the symmetry class. Two of the five largest circles sharing a curvature gives D1:
 //   D1-tail: the 4th and 5th curvatures repeat, D1-mid: the 3rd and 4th repeat.
-// C1: all five largest curvatures differ, so no symmetry at all.
+// C1: the five largest circles all have different curvatures, so no symmetry at all.
+// (Positions count the bounding circle as 1st, in ascending curvature. That repeats among these five circles decide
+// the symmetry group exactly, C1, D1 or D2 and never D3, was proved and checked for every root with bounding
+// curvature up to 200 in a review of symOf; no paper states it as a theorem.)
 // near-D3: three almost-equal large circles that look D3; the name ends with the symmetry they really have.
 const PRESETS = {
   "Three equal circles": [-1, 1/(2*Math.sqrt(3)-3), 1/(2*Math.sqrt(3)-3), 1/(2*Math.sqrt(3)-3)],
@@ -571,7 +574,7 @@ for (const [name, ks] of Object.entries(PRESETS)){
     const rep = name.endsWith("[mid]") ? " The 3rd and 4th curvatures repeat." : name.endsWith("[head]") ? " The 2nd and 3rd curvatures repeat." : "";
     NOTES[name] = `near-D3: the three largest circles are almost equal (${ks.slice(1).join(", ")}); the symmetry is really ${sym}.${rep}`;
   }
-  else if (name.startsWith("C1")) NOTES[name] = `C1: the five largest curvatures are all different (${[ks[0], ks[1], ks[2], ks[3], 2*(ks[0]+ks[1]+ks[2])-ks[3]].join(", ").replace("-", "−")}), so there is no symmetry.`;
+  else if (name.startsWith("C1")) NOTES[name] = `C1: the curvatures of the five largest circles are all different (${[ks[0], ks[1], ks[2], ks[3], 2*(ks[0]+ks[1]+ks[2])-ks[3]].join(", ").replace("-", "−")}), so there is no symmetry.`;
 }
 // Nested configuration: for every n >= 2 the gasket (−n, n+1, n(n+1), n(n+1)+1) has an interior
 // circle of curvature n+1, and that circle is exactly the bounding circle (−(n+1)) of the next gasket.
