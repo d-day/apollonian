@@ -1207,7 +1207,7 @@ let downAt = null, lastTap = null, lastTouchUp = 0;
 const up = e => {
   const touch = e.pointerType === "touch";
   if (downAt && downAt[2] === 1 && e.type === "pointerup" && Math.hypot(e.offsetX-downAt[0], e.offsetY-downAt[1]) < (touch ? 10 : 5)){
-    if (isSuper()) selectSuperAt(e.offsetX, e.offsetY);
+    if (isSuper()){ selectSuperAt(e.offsetX, e.offsetY); if (touch) hoverSuper(e.offsetX, e.offsetY); }   // a tap also reads the circle in the line at the top
     else if (touch) hover(e.offsetX, e.offsetY);   // a finger has no hover: a tap reads the circle instead
     if (touch){   // two quick taps in the same place zoom in, like a double-click
       const now = performance.now();
@@ -1690,9 +1690,9 @@ function selectSuperAt(px, py){
     superSelInfo = {x: x + P.ox, y: y + P.oy, rad, k, kx: kx + k*P.ox, ky: ky + k*P.oy, depth: best.depth, root: inf.root, scale: inf.scale, key: inf.key, pid: SJ.packs.indexOf(best), ox: P.ox, oy: P.oy};
   }
   if (missOn){ missSel = 0; hl = null; renderMiss(); }
-  if (best && $("superPanel").classList.contains("min")) $("supMin").click();   // the details of the chosen packing are in the panel
   schedule(false);
-  if (best) setTimeout(() => $("supSel").scrollIntoView({block: "nearest", behavior: "smooth"}), 350);   // after the panel has unfolded and redrawn
+  // the panel stays as it is (folded unless you opened it); if it's open, bring the details into view
+  if (best && !$("superPanel").classList.contains("min")) setTimeout(() => $("supSel").scrollIntoView({block: "nearest", behavior: "smooth"}), 350);
 }
 
 function renderSuperPanel(){
