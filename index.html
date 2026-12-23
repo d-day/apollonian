@@ -279,20 +279,90 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #mscroll{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:0 8px 10px 12px}
 #minner{position:relative}
 #strip{position:absolute;left:0;top:0;cursor:pointer;touch-action:auto}
+/* ---------- Phones ----------
+   The script sets .phone on small screens (and on phones held sideways) and .narrow on portrait-width ones. The
+   less-used controls move into a sheet under a More button, and the panels become sheets along the bottom edge. */
+.menubtn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-weight:600;color:var(--accent);border-color:var(--accent);background:none}
+.menubtn[aria-expanded="true"]{background:var(--accent);color:#fff}
+#sheet{display:none}
+.phone{-webkit-text-size-adjust:100%}
+.phone button,.phone canvas,.phone label,.phone select{-webkit-tap-highlight-color:transparent}
+.phone header{position:relative;z-index:20;gap:8px 10px;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}
+.phone h1{font-size:16px;margin:0}
+.phone h1 .by{display:none}
+.phone .menubtn{margin-left:auto}
+.narrow header>*{order:3}
+.narrow header>h1{order:0;flex:1 1 calc(100% - 130px);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.narrow header>.menubtn{order:1}
+.narrow header>label.pick{order:2}
+.narrow h1 .ver{display:none}
+.phone label.pick{font-size:0;gap:0}
+.phone label.pick select{flex:1;min-width:0;width:100%}
+.phone select,.phone input:not([type=checkbox]):not([type=range]){font-size:16px}   /* below 16px, iOS zooms the page on focus */
+.phone select{padding:6px 8px;border-radius:8px}
+.phone header.open #sheet{display:flex;flex-direction:column;gap:14px;position:absolute;left:0;right:0;top:100%;z-index:30;
+  max-height:calc(100dvh - 140px);overflow-y:auto;overscroll-behavior:contain;padding:12px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left));
+  background:var(--bar);border-bottom:1px solid var(--line);box-shadow:0 18px 40px rgba(10,15,40,.22)}
+.sgrp{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.slbl{flex:0 0 100%;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sgrp label{font-size:15px;color:var(--ink)}
+.sgrp input[type=checkbox]{width:20px;height:20px}
+.sgrp input[type=range]{width:130px}
+.sgrp.tools label{flex:0 0 100%;min-height:40px;border-bottom:1px solid var(--line)}
+.sgrp.tools label:last-child{border-bottom:0}
+.phone:not(.narrow) .sgrp.tools label{flex:0 0 calc(50% - 8px)}
+.sgrp .tourbtn,.sgrp #reset{padding:8px 14px;font-size:14px}
+.phone:not(.narrow) header{flex-wrap:nowrap;padding-top:6px;padding-bottom:6px}
+.phone:not(.narrow) header>h1{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.phone:not(.narrow) h1 .ver{display:none}
+.phone:not(.narrow) label.pick{flex:0 1 220px;min-width:120px}
+.phone:not(.narrow) header>.menubtn{order:5}
+.narrow label.pick{flex:1 1 40%}
+.phone .hud{font-size:11.5px;max-width:calc(100% - 20px);box-sizing:border-box}
+.phone #tip{left:max(10px,env(safe-area-inset-left))}
+.phone #hud{left:max(10px,env(safe-area-inset-left))}
+.phone:not(.narrow) #cards{top:8px;bottom:8px;left:max(10px,env(safe-area-inset-left))}
+.phone:not(.narrow) #miss{max-width:50%}
+/* portrait: panels are sheets along the bottom, at most about half the height, so the picture stays in view */
+.narrow #cards{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:52%}
+.narrow .card{border-radius:14px}
+.narrow #cards>.card:not(.min){overflow-y:auto;flex-shrink:1}
+.narrow #miss{left:8px;right:8px;top:auto;bottom:8px;height:56%;width:auto!important;transform:translateY(calc(100% + 24px));border-radius:14px}
+.narrow #miss.open{transform:none}
+.narrow #mgrip{display:none}
+.narrow #miss .long,.narrow #mtop .sub{display:none}
+.narrow #miss .short{display:inline}
+.narrow #miss .keys{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12px;line-height:1.25}
+.narrow #wheel{width:64px;height:64px;flex-basis:64px}
+.narrow #mhead{gap:6px;padding:10px 12px 6px}
+.narrow #minfo{height:4.3em;font-size:12px}
+.narrow #superPanel{left:8px;right:8px;width:auto;top:8px;max-height:50%;border-radius:14px}
+.narrow #stage.super #tip{top:62px}
+.narrow #tour{top:8px;bottom:auto;left:8px!important;right:8px;width:auto;padding:10px 14px}
+.narrow #tour.right{left:8px!important}
+.narrow #tourText{height:6.3em;font-size:13.5px}
+.narrow #tourNext{min-width:0;flex:0 1 150px}
+.narrow #tourBack{width:auto;min-width:0;flex:0 1 96px}
+.narrow #tourPill{left:8px!important}
+.narrow #reading{padding:8px}
+.narrow #reading .rcard{padding:18px 16px 16px;border-radius:16px}
+.narrow .rhead h2{font-size:24px}
+.narrow #readList{columns:1}
 </style>
 </head>
 <body>
 <header>
   <h1>Apollonian Group Explorer <span class="ver" title="Version">v2.0 beta</span> <span class="by">by Claude</span></h1>
+  <button id="menuBtn" class="menubtn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="More controls" hidden><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>More</span></button>
   <button id="tourBtn" class="cta ghost tourbtn" type="button" title="A one-minute introduction">1. Intro</button>
   <button id="symBtn" class="cta ghost tourbtn symbtn" type="button" title="A tour of symmetry">2. Intro to Symmetry</button>
   <button id="readBtn" class="cta ghost tourbtn readbtn" type="button" title="Papers and articles behind this explorer">Further Reading</button>
-  <label>Packing <select id="preset"></select></label>
+  <label class="pick">Packing <select id="preset" aria-label="Packing"></select></label>
   <label id="nestWrap" hidden>Nest through n <input id="nest" type="range" min="2" max="60" step="1" value="20"><output id="nestOut" for="nest">20</output></label>
   <label id="supLabWrap" hidden><input id="supLab" type="checkbox" checked> Packing labels</label>
   <label id="supGridWrap" hidden><input id="supGrid" type="checkbox" checked> Integer grid</label>
   <label id="nestLabWrap" hidden><input id="nestLab" type="checkbox" checked> Nesting labels</label>
-  <label>Color by <select id="color">
+  <label class="pick">Color by <select id="color" aria-label="Color by">
     <option value="curv">Curvature</option>
     <option value="depth">Generation</option>
     <option value="nest">Nesting depth</option>
@@ -324,6 +394,11 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
   <label><input id="sporToggle" type="checkbox"> Sporadic numbers</label>
   <label><input id="rootToggle" type="checkbox"> Root finder</label>
   <label id="movesLabel"><input id="movesToggle" type="checkbox"> Super-Apollonian moves</label>
+  <div id="sheet" role="region" aria-label="More controls">
+    <div class="sgrp" id="sgLearn"><div class="slbl">Learn</div></div>
+    <div class="sgrp tools" id="sgTools"><div class="slbl">Explore</div></div>
+    <div class="sgrp" id="sgDraw"><div class="slbl">Picture</div></div>
+  </div>
 </header>
 <div id="stage">
   <canvas id="gl" aria-hidden="true"></canvas>
@@ -414,7 +489,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
         <div class="mvbtns"><button id="mvBack" class="cta ghost" type="button">Back</button><button id="mvReset" class="cta ghost" type="button">Restart</button><button id="mvPlay" class="cta" type="button" aria-pressed="false">Random walk</button></div>
         <label class="muted mvfollow"><input id="mvFollow" type="checkbox"> Follow the new circles with the camera</label>
         <label class="muted mvfollow" title="While you use the moves, fade the super-packing's colours to 10% so the moving circles stand out; they come back 15 seconds after the last move, or when the tool closes"><input id="mvDim" type="checkbox" checked> Temporarily suppress color</label>
-        <div class="ref">The four Sᵢ generate the Apollonian group, which builds one packing. Adding the four inversions Sᵢ⊥ gives the super-Apollonian group, whose orbit is the whole super-packing (Graham, Lagarias, Mallows, Wilks &amp; Yan). In a super-packing, click a circle and press Restart to start from the packing inside it.</div>
+        <div class="ref">The four Sᵢ generate the Apollonian group, which builds one packing. Adding the four inversions Sᵢ⊥ gives the super-Apollonian group, whose orbit is the whole super-packing (Graham, Lagarias, Mallows, Wilks &amp; Yan). In a super-packing, pick a circle and press Restart to start from the packing inside it.</div>
       </div></div>
     </section>
   </div>
@@ -518,6 +593,11 @@ function accMove(M, swap, a, b){   // swap x↔y, then translate by (a, b), in a
 const SUPERS = {"Super-packing: horizontal strips (standard)": accMove(SUPER_STD, false, 0, 0)};
 const SUPER = Object.keys(SUPERS)[0];
 const $ = id => document.getElementById(id);
+// touch screens get "tap" where a mouse gets "hover" and "click"
+const COARSE = matchMedia("(pointer: coarse)"), touchy = () => COARSE.matches;
+const howTo = sup => touchy() ? (sup ? "Drag to pan, pinch to zoom, tap a circle to inspect its packing." : "Drag to pan, pinch to zoom, double-tap to zoom in.")
+  : (sup ? "Drag to pan, scroll or pinch to zoom, click a circle to inspect its packing." : "Drag to pan, scroll or pinch to zoom, double-click to zoom in.");
+const Click = () => touchy() ? "Tap" : "Click", Hover = () => touchy() ? "Tap" : "Hover";
 const cv = $("cv"), ctx = cv.getContext("2d"), stage = $("stage");
 const GROUPS = [
   [null, ["Three equal circles"]],
@@ -634,10 +714,10 @@ const fmtK = k => {
   return (k < 0 ? "−" : "") + (Math.abs(a-r) < 1e-6 ? String(r) : String(Number(a.toPrecision(3))));
 };
 const idleTip = () => {
-  if (isSuper()){ $("tip").textContent = "The standard strongly integral super-packing (Graham et al.). Circles never cross and each holds a whole packing; click one to inspect it."; return; }
+  if (isSuper()){ $("tip").textContent = "The standard strongly integral super-packing (Graham et al.). Circles never cross and each holds a whole packing; " + Click().toLowerCase() + " one to inspect it."; return; }
   const hint = isNested()
-    ? "Hover a circle to read its curvature. Every bounding circle touches at the right edge."
-    : "Hover a circle to read its curvature.";
+    ? `${Hover()} a circle to read its curvature. Every bounding circle touches at the right edge.`
+    : `${Hover()} a circle to read its curvature.`;
   const note = NOTES[$("preset").value];
   $("tip").textContent = note ? `${note} ${hint}` : hint;
 };
@@ -1036,7 +1116,7 @@ function draw(fast){
 
   drawPath(s, ink, disk);
   const z = view.z, nest = gaskets.length > 1 ? ` in ${drawn} nested ${drawn === 1 ? "gasket" : "gaskets"}` : "";
-  $("hud").textContent = `Zoom ${z >= 1000 ? z.toExponential(1) : z.toFixed(z < 10 ? 1 : 0)}×, ${cnt.toLocaleString()} circles${nest}${capped ? " (capped)" : ""}. Drag to pan, scroll or pinch to zoom, double-click to zoom in.`;
+  $("hud").textContent = `Zoom ${z >= 1000 ? z.toExponential(1) : z.toFixed(z < 10 ? 1 : 0)}×, ${cnt.toLocaleString()} circles${nest}${capped ? " (capped)" : ""}. ${howTo(false)}`;
   if (isPrimeMode()){
     if (!isIntPacking()) $("hud").textContent += " Curvatures here aren't integers, so there are no primes to show.";
     else if (pstat){
@@ -1121,14 +1201,24 @@ cv.addEventListener("pointermove", e => {
   }
   schedule();
 });
-let downAt = null;
+let downAt = null, lastTap = null, lastTouchUp = 0;
 const up = e => {
-  if (downAt && downAt[2] === 1 && e.type === "pointerup" && Math.hypot(e.offsetX-downAt[0], e.offsetY-downAt[1]) < 5 && isSuper()) selectSuperAt(e.offsetX, e.offsetY);
+  const touch = e.pointerType === "touch";
+  if (downAt && downAt[2] === 1 && e.type === "pointerup" && Math.hypot(e.offsetX-downAt[0], e.offsetY-downAt[1]) < (touch ? 10 : 5)){
+    if (isSuper()) selectSuperAt(e.offsetX, e.offsetY);
+    else if (touch) hover(e.offsetX, e.offsetY);   // a finger has no hover: a tap reads the circle instead
+    if (touch){   // two quick taps in the same place zoom in, like a double-click
+      const now = performance.now();
+      if (lastTap && now - lastTap.t < 320 && Math.hypot(e.offsetX - lastTap.x, e.offsetY - lastTap.y) < 30){ baseView = null; zoomAt(e.offsetX, e.offsetY, 3); lastTap = null; }
+      else lastTap = {t: now, x: e.offsetX, y: e.offsetY};
+    }
+  }
+  if (touch) lastTouchUp = performance.now();
   downAt = null;
   ptrs.delete(e.pointerId); if (ptrs.size < 2) lastDist = 0; if (!ptrs.size){ cv.style.cursor = "grab"; schedule(false); } };
 cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
 cv.addEventListener("wheel", e => { e.preventDefault(); cancelAnimationFrame(flight); baseView = null; zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY*(e.ctrlKey ? 0.01 : 0.0015))); }, {passive:false});
-cv.addEventListener("dblclick", e => { baseView = null; zoomAt(e.offsetX, e.offsetY, 3); });
+cv.addEventListener("dblclick", e => { if (performance.now() - lastTouchUp < 700) return; baseView = null; zoomAt(e.offsetX, e.offsetY, 3); });
 
 $("preset").onchange = setPreset;
 $("color").onchange = e => { mode = e.target.value; modM = mode.startsWith("mod") ? +mode.slice(3) : 0; schedule(false); };
@@ -1138,7 +1228,7 @@ $("stroke").onchange = e => { strokeOn = e.target.checked; schedule(false); };
 $("colInt").oninput = () => { if (typeof mvDimForget === "function") mvDimForget(); applyIntensity(); };
 $("lab").onchange = e => { labelsOn = e.target.checked; $("labCut").disabled = !labelsOn; $("labWrap").style.opacity = labelsOn ? "" : ".5"; schedule(false); };
 $("labCut").oninput = e => { labelCut = +e.target.value; $("labOut").textContent = labelCut; schedule(false); };
-$("reset").onclick = () => { cancelAnimationFrame(flight); view = homeView(); if (missOn){ baseView = {...view}; followPanel(700); } schedule(false); };
+$("reset").onclick = () => { cancelAnimationFrame(flight); view = homeView(); if (missOn){ baseView = {...view}; followPanel(700); } if (cardBase){ cardBase = null; followCards(700); } schedule(false); };
 $("nest").oninput = () => { buildGaskets(); schedule(false); };
 $("nestLab").onchange = e => { nestLabelsOn = e.target.checked; schedule(false); };
 $("toInner").onclick = () => {
@@ -1546,7 +1636,7 @@ function composeSuper(job, st, theme){
   const what = job.tiled
     ? `${job.cnt.toLocaleString()} circles in one 2 × 2 tile, repeated ${offs.length}× (the super-packing has period 2)`
     : `${job.cnt.toLocaleString()} circles in ${job.packs.length.toLocaleString()} packings`;
-  $("hud").textContent = `Zoom ${z >= 1000 ? z.toExponential(1) : z.toFixed(z < 10 ? 1 : 0)}×, ${what}${job.done ? (job.capped ? " (detail capped here; zoom in for more)" : "") : ", sharpening"}. Drag to pan, scroll or pinch to zoom, click a circle to inspect its packing.`;
+  $("hud").textContent = `Zoom ${z >= 1000 ? z.toExponential(1) : z.toFixed(z < 10 ? 1 : 0)}×, ${what}${job.done ? (job.capped ? " (detail capped here; zoom in for more)" : "") : ", sharpening"}. ${howTo(true)}`;
   if (modM) $("hud").textContent += ` Residues mod ${modM} on screen: ${[...job.modSeen].sort((a, b) => a-b).join(", ")}; the super-packing mixes every type.`;
   if (isPrimeMode()){
     const P = job.prime && job.prime.mode === mode ? job.prime : null, where = job.tiled ? " in one 2 × 2 tile" : "";
@@ -1622,7 +1712,7 @@ function renderSuperPanel(){
   if (superFind) $("supFindInfo").textContent = `${superFindCount} ${superFindCount === 1 ? "copy" : "copies"} of ${fmtQ(superFind.split(",").map(Number))} in view, ringed in yellow. Press Esc to clear.`;
   // details of the selected packing
   const sel = $("supSel"); sel.innerHTML = "";
-  if (!superSelInfo){ const m = document.createElement("div"); m.className = "muted"; m.textContent = "Click any circle to inspect the packing inside it."; sel.append(m); return; }
+  if (!superSelInfo){ const m = document.createElement("div"); m.className = "muted"; m.textContent = `${Click()} any circle to inspect the packing inside it.`; sel.append(m); return; }
   const I = superSelInfo, tag = tagOf(I.key), n = chainN(I.root);
   const rows = [["Root", fmtQ(I.root)], ["Symmetry", tag || (I.root[0] === 0 ? "strip packing" : "not a preset")],
     ["Nesting depth", String(I.depth)], ["Boundary curvature here", String(I.k)],
@@ -1822,13 +1912,13 @@ function classify(d, k){
 }
 function describe(d, k){
   const r = k % 24, cls = classify(d, k);
-  if (cls === "present") return `${k} is in the packing (≡ ${r} mod 24). Click to highlight its circles.`;
+  if (cls === "present") return `${k} is in the packing (≡ ${r} mod 24). ${Click()} to highlight its circles.`;
   if (cls === "below") return `${k} is smaller than this packing's largest circle (curvature ${d.smallest}), so it can't appear.`;
-  if (cls === "ruled") return `${k} ≡ ${r} mod 24, a residue this packing never uses, so it can't appear. Click to highlight its nearest neighbours in the packing, ${nearestPresent(d, k).join(" and ")}.`;
+  if (cls === "ruled") return `${k} ≡ ${r} mod 24, a residue this packing never uses, so it can't appear. ${Click()} to highlight its nearest neighbours in the packing, ${nearestPresent(d, k).join(" and ")}.`;
   const near = nearestPresent(d, k);
   return cls === "blocked"
-    ? `${k} ≡ ${r} mod 24 is allowed, but ${k} = ${blockedAs(d.recip, k)}, and reciprocity keeps that whole family out of this packing. Click to highlight ${near.join(" and ")}.`
-    : `${k} ≡ ${r} mod 24 is allowed and no known obstruction rules it out, but ${d.complete ? "it never appears: a sporadic gap" : "it didn't turn up in the part of the packing searched"}. Click to highlight its nearest neighbours in the packing, ${near.join(" and ")}.`;
+    ? `${k} ≡ ${r} mod 24 is allowed, but ${k} = ${blockedAs(d.recip, k)}, and reciprocity keeps that whole family out of this packing. ${Click()} to highlight ${near.join(" and ")}.`
+    : `${k} ≡ ${r} mod 24 is allowed and no known obstruction rules it out, but ${d.complete ? "it never appears: a sporadic gap" : "it didn't turn up in the part of the packing searched"}. ${Click()} to highlight its nearest neighbours in the packing, ${near.join(" and ")}.`;
 }
 function nearestPresent(d, k){
   let lo = k-1, hi = k+1;
@@ -1925,7 +2015,7 @@ $("strip").addEventListener("click", e => {
   const d = missLayout.d, ks = d.present.has(k) ? [k] : nearestPresent(d, k);
   missSel = k; hl = {ks: new Set(ks), n: gaskets[missGi].n, until: performance.now()+3000};
   draw(false); renderMiss();
-  $("minfo").textContent = describe(d, k).replace(/ Click to highlight[^.]*\./, "") + (hlShown ? ` Highlighting ${hlShown} circle${hlShown === 1 ? "" : "s"} of curvature ${ks.join(" and ")} on screen${hlHidden ? `, ${hlHidden} of them behind this panel; drag the panel narrower to see them` : ""}.` : ` None of those circles is big enough to see at this zoom; try zooming in.`);
+  $("minfo").textContent = describe(d, k).replace(/ (Click|Tap) to highlight[^.]*\./, "") + (hlShown ? ` Highlighting ${hlShown} circle${hlShown === 1 ? "" : "s"} of curvature ${ks.join(" and ")} on screen${hlHidden ? `, ${hlHidden} of them behind this panel${NARROW.matches ? "" : "; drag the panel narrower to see them"}` : ""}.` : ` None of those circles is big enough to see at this zoom; try zooming in.`);
   setTimeout(() => schedule(false), 3050);
 });
 // The drawer slides in from the right (and back out). While it's open the gasket follows it: it slides
@@ -1934,12 +2024,28 @@ $("strip").addEventListener("click", e => {
 // by hand stops the following; closing slides the gasket back to where it started.
 let baseView = null, drawerTimer = 0;
 function followTarget(){
+  if (NARROW.matches) return liftTarget(baseView, $("miss").offsetHeight);
   const s = s0()*baseView.z, r = R0*s, gx0 = W/2 - baseView.cx*s;
   const panelLeft = W - 10 - (missTargetW || $("miss").offsetWidth);
   const need = gx0 + r - (panelLeft - 16), room = Math.max(0, gx0 - r - 16);
   const shift = Math.max(0, Math.min(need, room));
   return {cx: (W/2 - (gx0 - shift))/s, cy: baseView.cy, z: baseView.z};
 }
+// On a narrow screen panels are sheets along the bottom: shrink the picture if need be and centre it in the space above
+function liftTarget(b, sheetH){
+  const tip = $("tip"), y0 = tip.offsetHeight ? tip.offsetTop + tip.offsetHeight + 6 : 8, y1 = H - 8 - sheetH;
+  const s = s0()*b.z, fit = Math.min(1, Math.max(0.3, (y1 - y0 - 16)/(2*R0*s))), s2 = s*fit;
+  return {cx: b.cx, cy: b.cy + (H/2 - (y0 + y1)/2)/s2, z: b.z*fit};
+}
+// the same for the cards (counting, sporadic numbers, root finder, moves), which can change height as they fill in
+let cardBase = null;
+function followCards(D){
+  if (!NARROW.matches || isSuper() || missOn || !W){ cardBase = null; return; }
+  const h = [...$("cards").children].some(c => !c.hidden && c.offsetHeight) ? $("cards").offsetHeight : 0;
+  if (h){ if (!cardBase) cardBase = {...view}; const t = liftTarget(cardBase, h); flyTo(t.cx, t.cy, t.z, D); }
+  else if (cardBase){ flyTo(cardBase.cx, cardBase.cy, cardBase.z, D); cardBase = null; }
+}
+new ResizeObserver(() => followCards(700)).observe($("cards"));
 function followPanel(D){
   if (!baseView || !W || isSuper()) return;
   const t = followTarget();
@@ -1949,7 +2055,7 @@ function openDrawer(){
   const m = $("miss"); clearTimeout(drawerTimer);
   m.hidden = false; sizePanel(); renderMiss();
   void m.offsetWidth; m.classList.add("open");
-  baseView = isSuper() ? null : {...view}; followPanel(1400);
+  baseView = isSuper() ? null : {...(cardBase || view)}; cardBase = null; followPanel(1400);
   if (isSuper()) renderSuperPanel();   // let the Embedded packings panel step aside (no gasket redraw)
 }
 function closeDrawer(){
@@ -2074,7 +2180,7 @@ const sci = x => x >= 1e5 ? `${(x/10**Math.floor(Math.log10(x))).toFixed(1)}×10
 function countSource(){
   const r = currentRoot();
   if (r) return {ks: r, key: r.join(","), what: isSuper()
-    ? (superSelInfo ? `The embedded packing you selected, ${fmtQ(r)}.` : `The packing ${fmtQ(r)}; click a circle to count another embedded packing.`)
+    ? (superSelInfo ? `The embedded packing you selected, ${fmtQ(r)}.` : `The packing ${fmtQ(r)}; ${Click().toLowerCase()} a circle to count another embedded packing.`)
     : isNested() ? `Nested gasket n = ${-r[0]}, root ${fmtQ(r)}.` : `The packing ${fmtQ(r)}.`};
   const ks = gaskets[0].q.map(c => c[0]);
   return {ks, key: ks.join(","), what: "This packing. Its curvatures aren't integers, but counting works the same way."};
@@ -2303,7 +2409,7 @@ function renderSpor(){
     if (sporHover) lines.unshift({pts: [[Math.log10(sporHover[0]), 0], [Math.log10(sporHover[0]), y1]], color: g("--muted"), width: 1});
     plot(cvs, 150, {xr: [0, x1], yr: [0, y1], xt: tick(x1 - 0.2, 1), yt: tick(y1, 1), lines});
   }
-  $("sporRead").textContent = sporHover ? `Up to ${num(sporHover[0])}: ${num(sporHover[1])} sporadic, ${num(sporHover[2])} blocked.` : "Missing numbers up to T, on log scales. Point at the chart to read it.";
+  $("sporRead").textContent = sporHover ? `Up to ${num(sporHover[0])}: ${num(sporHover[1])} sporadic, ${num(sporHover[2])} blocked.` : `Missing numbers up to T, on log scales. ${touchy() ? "Touch" : "Point at"} the chart to read it.`;
   el.innerHTML = `
     <div class="kv"><span>Scanned up to</span><b>${num(R.T)}${R.more ? " …" : ""}</b></div>
     <div class="kv"><span>Sporadic</span><b>${num(R.spor)}</b></div>
@@ -2491,7 +2597,7 @@ function runEnum(){
   if (!(n >= 1 && n <= 5000)){ out.innerHTML = `<div class="err">Choose n from 1 to 5000.</div>`; return; }
   const rs = rootsFor(n), LIM = 400, cnt = {};
   for (const r of rs){ const t = symOf(r).tag; cnt[t] = (cnt[t] || 0) + 1; }
-  out.innerHTML = `<div class="muted">${rs.length} primitive ${rs.length === 1 ? "root" : "roots"} with bounding curvature −${n}: ${Object.entries(cnt).map(([t, c]) => `${c} ${t}`).join(", ")}. Click one to open it.</div><div id="enList"></div>`;
+  out.innerHTML = `<div class="muted">${rs.length} primitive ${rs.length === 1 ? "root" : "roots"} with bounding curvature −${n}: ${Object.entries(cnt).map(([t, c]) => `${c} ${t}`).join(", ")}. ${Click()} one to open it.</div><div id="enList"></div>`;
   const list = $("enList");
   rs.slice(0, LIM).forEach(r => {
     const b = document.createElement("button"); b.type = "button"; b.className = "srow";
@@ -3116,7 +3222,7 @@ function drawGL(fast){
   drawPath(s, ink, disk);
   const z = view.z, nest = gaskets.length > 1 ? ` in ${drawn} nested ${drawn === 1 ? "gasket" : "gaskets"}` : "";
   const busy = NS && !NS.done ? ", filling in" : "";
-  $("hud").textContent = `Zoom ${z >= 1000 ? z.toExponential(1) : z.toFixed(z < 10 ? 1 : 0)}×, ${onScreen.toLocaleString()} circles on screen${nest}${NS && NS.capped ? " (capped)" : ""}${busy}. Drag to pan, scroll or pinch to zoom, double-click to zoom in.`;
+  $("hud").textContent = `Zoom ${z >= 1000 ? z.toExponential(1) : z.toFixed(z < 10 ? 1 : 0)}×, ${onScreen.toLocaleString()} circles on screen${nest}${NS && NS.capped ? " (capped)" : ""}${busy}. ${howTo(false)}`;
   if (isPrimeMode()){
     if (!isIntPacking()) $("hud").textContent += " Curvatures here aren't integers, so there are no primes to show.";
     else if (pstat){
@@ -3679,7 +3785,7 @@ const INTRO = [
    text: "Pick three circles that all touch. There's always a circle that fits snugly in the gap between them, and its number is easy to find: double the three numbers added together, then subtract the circle on the other side. Here that's <b>2 × (2 + 2 + 3) − (−1) = 15</b>.",
    enter(){ tLoad(BASIC); tMove(rowsOf(true)); }},   // the top circle 3 (mirrored), so the card doesn't cover it
   {title: "And again, in every gap", replay: true,
-   text: "Repeat that in every gap and the picture fills in, at every scale. Start with four whole numbers and every circle, however tiny, gets a whole number too. Hover over any circle to read its number.",
+   text: "Repeat that in every gap and the picture fills in, at every scale. Start with four whole numbers and every circle, however tiny, gets a whole number too. " + (touchy() ? "Tap" : "Hover over") + " any circle to read its number.",
    enter(){
      tLoad(BASIC);
      tSet(() => { $("labCut").max = 200; $("labCut").value = labelCut = 200; $("labOut").textContent = 200; });
@@ -3881,7 +3987,7 @@ function tourShow(i, phase = 0){
   $("tourNext").textContent = st.next || (last ? "Start exploring" : "Next");
   $("tourReplay").hidden = !st.replay;
   for (const el of document.querySelectorAll(".tourHi")) el.classList.remove("tourHi");
-  if (st.prompt) $(st.prompt === true ? "preset" : st.prompt).classList.add("tourHi");
+  if (st.prompt){ const el = $(st.prompt === true ? "preset" : st.prompt); el.classList.add("tourHi"); if ($("sheet").contains(el)) setSheet(true); }
   // beside the left-hand cards when any of them is open, so it never covers them
   if (st.enter) st.enter();
   const beside = [...document.querySelectorAll("#cards .card")].some(c => !c.hidden), right = st.side === "right";
@@ -4206,6 +4312,48 @@ document.querySelector("header").addEventListener("input", e => {
   tourPause();
 }, true);
 // first visit: a small offer, never the intro itself
+// ---------- Phone layout ----------
+// On a small screen the controls you reach for less often move into a sheet under the More button, and come back
+// when the screen is wide again (rotating a tablet, say). Each control remembers its place with a marker.
+const PHONE = matchMedia("(max-width: 640px), (max-height: 500px) and (pointer: coarse)"), NARROW = matchMedia("(max-width: 640px)");
+const TOOLS = ["missToggle", "countToggle", "sporToggle", "rootToggle", "movesToggle"];
+const SHEET = {sgLearn: ["tourBtn", "symBtn", "readBtn"], sgTools: TOOLS.map(id => $(id).closest("label")),
+  sgDraw: [$("detail").closest("label"), $("fill").closest("label"), $("stroke").closest("label"), "labSwap", "supLabWrap", "supGridWrap", "nestLabWrap", "reset"]};
+const sheetSlots = Object.entries(SHEET).flatMap(([g, els]) => els.map(el => {
+  el = typeof el === "string" ? $(el) : el; const mark = document.createComment(""); el.before(mark); return {el, mark, g};
+}));
+function setSheet(open){
+  const h = document.querySelector("header"); open = open && PHONE.matches;
+  h.classList.toggle("open", open); $("menuBtn").setAttribute("aria-expanded", String(open));
+}
+function applyPhone(){
+  const on = PHONE.matches, root = document.documentElement;
+  root.classList.toggle("phone", on); root.classList.toggle("narrow", on && NARROW.matches);
+  $("menuBtn").hidden = !on;
+  for (const {el, mark, g} of sheetSlots) if (on) $(g).append(el); else mark.after(el);
+  if (!on) setSheet(false);
+  stage.classList.toggle("super", isSuper());
+  if ($("minfo").textContent === MINFO.mouse || $("minfo").textContent === MINFO.touch) $("minfo").textContent = touchy() ? MINFO.touch : MINFO.mouse;
+  idleTip();
+}
+const MINFO = {mouse: $("minfo").textContent, touch: "Tap a number to read its residue and highlight those circles."};
+$("menuBtn").onclick = () => setSheet($("menuBtn").getAttribute("aria-expanded") !== "true");
+document.addEventListener("pointerdown", e => { if (!document.querySelector("header").contains(e.target)) setSheet(false); }, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape") setSheet(false); });
+for (const id of ["tourBtn", "symBtn", "readBtn", "reset"]) $(id).addEventListener("click", () => setSheet(false));
+// on a phone there is room for one tool at a time: turning one on turns the others off
+for (const id of TOOLS) $(id).addEventListener("change", e => {
+  if (!e.isTrusted) return;   // tours switch tools themselves
+  setSheet(false);
+  if (e.target.checked && PHONE.matches) for (const o of TOOLS) if (o !== id && $(o).checked){ $(o).checked = false; $(o).dispatchEvent(new Event("change")); }
+});
+// the Embedded packings panel starts folded on a narrow screen, so the super-packing is visible
+$("preset").addEventListener("change", () => {
+  stage.classList.toggle("super", isSuper());
+  if (isSuper() && NARROW.matches && $("supMin").getAttribute("aria-checked") === "true") $("supMin").click();
+});
+PHONE.addEventListener("change", applyPhone); NARROW.addEventListener("change", applyPhone);
+applyPhone();
 try { if (!localStorage.getItem(TOUR_SEEN)) setTimeout(() => { if (!T.on) $("tourInvite").hidden = false; }, 1200); } catch (e){}
 // keep the tour's drawing in step with the picture (the fold uses the latest positions after each redraw)
 { const inner = draw; draw = function(fast){ inner(fast); if (T.on){ if (T.anim && T.anim.kind === "fold" && !fast) T.anim.snap = null; drawTour(); } }; }
