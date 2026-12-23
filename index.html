@@ -416,10 +416,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
   <div id="tourPill" hidden role="button" tabindex="0"><span id="tourPillLabel">Resume intro</span><button id="tourPillX" class="tx" type="button" aria-label="Close">×</button></div>
   <div id="tip" class="hud">Hover a circle to read its curvature.</div>
   <div id="hud" class="hud"></div>
-  <section id="superPanel" hidden aria-label="Embedded packings">
+  <section id="superPanel" class="min" hidden aria-label="Embedded packings">
     <div class="phead">
       <h2>Embedded packings</h2>
-      <button id="supMin" class="switch" type="button" role="switch" aria-checked="true" aria-label="Minimize the Embedded packings panel" title="Minimize or expand this panel"><span></span></button>
+      <button id="supMin" class="switch" type="button" role="switch" aria-checked="false" aria-label="Expand the Embedded packings panel" title="Minimize or expand this panel"><span></span></button>
     </div>
     <div id="supBody"><div class="inner">
     <div class="muted">Every circle holds a whole Apollonian packing, and this super-packing contains a copy of every integral one (Graham et al.).</div>
@@ -1688,7 +1688,9 @@ function selectSuperAt(px, py){
     superSelInfo = {x: x + P.ox, y: y + P.oy, rad, k, kx: kx + k*P.ox, ky: ky + k*P.oy, depth: best.depth, root: inf.root, scale: inf.scale, key: inf.key, pid: SJ.packs.indexOf(best), ox: P.ox, oy: P.oy};
   }
   if (missOn){ missSel = 0; hl = null; renderMiss(); }
+  if (best && $("superPanel").classList.contains("min")) $("supMin").click();   // the details of the chosen packing are in the panel
   schedule(false);
+  if (best) setTimeout(() => $("supSel").scrollIntoView({block: "nearest", behavior: "smooth"}), 350);   // after the panel has unfolded and redrawn
 }
 
 function renderSuperPanel(){
@@ -4347,11 +4349,7 @@ for (const id of TOOLS) $(id).addEventListener("change", e => {
   setSheet(false);
   if (e.target.checked && PHONE.matches) for (const o of TOOLS) if (o !== id && $(o).checked){ $(o).checked = false; $(o).dispatchEvent(new Event("change")); }
 });
-// the Embedded packings panel starts folded on a narrow screen, so the super-packing is visible
-$("preset").addEventListener("change", () => {
-  stage.classList.toggle("super", isSuper());
-  if (isSuper() && NARROW.matches && $("supMin").getAttribute("aria-checked") === "true") $("supMin").click();
-});
+$("preset").addEventListener("change", () => stage.classList.toggle("super", isSuper()));
 PHONE.addEventListener("change", applyPhone); NARROW.addEventListener("change", applyPhone);
 applyPhone();
 try { if (!localStorage.getItem(TOUR_SEEN)) setTimeout(() => { if (!T.on) $("tourInvite").hidden = false; }, 1200); } catch (e){}
