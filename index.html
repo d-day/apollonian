@@ -410,7 +410,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
     <div class="thead"><span class="tkind"><span id="tourKind">Intro</span><span id="tourDots"></span></span><span class="tctl"><button id="tourTuck" class="tx tuck" type="button" aria-label="Hide this card to the side" title="Slide this card aside to see the picture">‹</button><button id="tourX" class="tx" type="button" aria-label="Close" title="Close (Esc)">×</button></span></div>
     <h2 id="tourTitle"></h2>
     <div id="tourText"></div>
-    <div class="tbtns"><button id="tourSkip" class="tlink" type="button">Skip</button><button id="tourReplay" class="tlink" type="button" hidden>↻ Replay</button><span class="tsp"></span><button id="tourBack" class="cta ghost" type="button">Back</button><button id="tourNext" class="cta" type="button">Next</button></div>
+    <div class="tbtns"><button id="tourSkip" class="tlink" type="button">Skip</button><button id="tourReplay" class="tlink" type="button" hidden>↻ Replay</button><button id="tourPlay" class="tlink" type="button" hidden>▶ Play animation</button><span class="tsp"></span><button id="tourBack" class="cta ghost" type="button">Back</button><button id="tourNext" class="cta" type="button">Next</button></div>
   </section>
   <button id="tourTab" type="button" hidden aria-label="Show the tour card again" title="Show the tour card again">›</button>
   <div id="tourPill" hidden role="button" tabindex="0"><span id="tourPillLabel">Resume intro</span><button id="tourPillX" class="tx" type="button" aria-label="Close">×</button></div>
@@ -3752,7 +3752,11 @@ const T = {on: false, tour: "intro", step: 0, phase: 0, anim: null, raf: 0, paus
 const tcv = $("tourCv"), tctx = tcv.getContext("2d");
 const BASIC = "(−1, 2, 2, 3)", D1PICK = "D1-tail (−2, 3, 6, 7)", C1PICK = "C1 (−6, 11, 14, 15)", D3 = "Three equal circles";
 const NEAR = Object.keys(PRESETS).filter(n => /\[(mid|head)\]$/.test(n));
-const tReduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// With "reduce motion" set (on Windows: Animation effects off), each step shows its last frame, and a Play animation
+// button plays that one step in full. tMotion names the step it was pressed on; moving to another step clears it.
+let tMotion = "";
+const tReduceAsked = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const tReduce = () => !tMotion && tReduceAsked();
 let tSelf = false;   // true while a tour is changing the explorer itself (so it doesn't pause itself)
 const tSet = f => { tSelf = true; try { f(); } finally { tSelf = false; } };
 function tLoad(name){
@@ -3971,7 +3975,7 @@ function tFold(axes, match){
   T.anim = {kind: "fold", t0: performance.now(), axes, match, snap: null};
 }
 function tZoom(target, D){
-  if (tReduce()){ tSet(() => { view = target; schedule(false); }); return; }
+  if (tReduce()){ T.still = true; tSet(() => { view = target; schedule(false); }); return; }
   T.anim = {kind: "zoom", t0: performance.now(), from: {...view}, target, D};
 }
 // ---- showing a card ----
@@ -3979,7 +3983,8 @@ const curSteps = () => TOURS[T.tour];
 const curPhase = () => { const st = curSteps()[T.step]; return st.phases ? Object.assign({}, st, st.phases[T.phase]) : st; };
 function tourGo(dStep, phase = 0){ tourShow(T.step + dStep, phase); }
 function tourShow(i, phase = 0){
-  T.step = i; T.phase = phase; T.paused = false;
+  if (tMotion !== `${T.tour}:${i}:${phase}`) tMotion = "";
+  T.step = i; T.phase = phase; T.paused = false; T.still = false;
   cancelAnimationFrame(T.raf); cancelAnimationFrame(flight); T.anim = null;
   const steps = curSteps(), st = curPhase(), last = i === steps.length - 1 && (!steps[i].phases || phase === steps[i].phases.length - 1);
   $("tour").hidden = false; $("tourPill").hidden = true; $("tourInvite").hidden = true;
@@ -4002,6 +4007,8 @@ function tourShow(i, phase = 0){
   $("tour").classList.toggle("right", right); $("tourTab").classList.toggle("right", right); $("tourTab").textContent = right ? "‹" : "›"; $("tourTuck").textContent = right ? "›" : "‹";
   $("tour").style.left = right ? "auto" : beside ? "338px" : ""; $("tourPill").style.left = beside ? "338px" : "";
   $("tourText").innerHTML = typeof st.text === "function" ? st.text() : st.text;
+  $("tourPlay").hidden = !(tReduceAsked() && !tMotion && (T.anim || T.still));
+  if (!$("tourPlay").hidden) $("tourReplay").hidden = true;   // replaying a still frame shows nothing new
   tourLoop();
 }
 function tourNext(){
@@ -4253,7 +4260,7 @@ function tFoldPanel(){ if ($("supPanelToggle").checked) tSet(() => setSupPanel(f
 function tourEnd(keepMoves = false){
   if (keepMoves !== true) tCloseMoves();
   if (T.tour === "sym" && superInt < 100) tInt(100);   // the symmetry tour fades the super-packing in; leave it at full colour
-  T.on = false; T.anim = null; cancelAnimationFrame(T.raf);
+  T.on = false; T.anim = null; tMotion = ""; cancelAnimationFrame(T.raf);
   $("tour").hidden = true; $("tourPill").hidden = true; $("tourInvite").hidden = true; $("tourTab").hidden = true;
   T.tucked = false; $("tour").classList.remove("tucked");
   for (const el of document.querySelectorAll(".tourHi")) el.classList.remove("tourHi");
@@ -4288,6 +4295,7 @@ function tourTuck(on){
 $("tourTuck").onclick = () => tourTuck(true);
 $("tourTab").onclick = () => tourTuck(false);
 $("tourReplay").onclick = () => tourShow(T.step, T.phase);
+$("tourPlay").onclick = () => { tMotion = `${T.tour}:${T.step}:${T.phase}`; tourShow(T.step, T.phase); };
 document.addEventListener("keydown", e => {
   if (!T.on) return;
   if (e.key === "Escape"){ tourEnd(); e.stopPropagation(); }
